@@ -38,9 +38,14 @@ def collect_local_files(root: Path) -> dict[str, Path]:
     Return a mapping of repo-relative path -> absolute path for all files under `root`.
 
     Files matching `DEFAULT_IGNORE_PATTERNS` (`.git/` and the `.cache/huggingface/` metadata that downloads to a
-    `local_dir` write) are skipped, since they can never be part of a repo.
+    `local_dir` write) are skipped, since they can never be part of a repo. macOS AppleDouble sidecar files
+    (`._*`) are skipped as well.
     """
-    files = {p.relative_to(root).as_posix(): p for p in root.rglob("*") if p.is_file()}
+    files = {
+        p.relative_to(root).as_posix(): p
+        for p in root.rglob("*")
+        if p.is_file() and not any(part.startswith("._") for part in p.relative_to(root).parts)
+    }
     return {path: files[path] for path in filter_repo_objects(files, ignore_patterns=DEFAULT_IGNORE_PATTERNS)}
 
 

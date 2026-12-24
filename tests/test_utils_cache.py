@@ -228,7 +228,7 @@ class TestIgnoredCacheFiles:
         refs_path.mkdir()
         (refs_path / "main").write_text("123")
 
-        ignored_files = [".DS_Store", "Thumbs.db", "desktop.ini"]
+        ignored_files = [".DS_Store", "Thumbs.db", "desktop.ini", "._README.md"]
         for filename in ignored_files:
             (tmp_path / filename).touch()
             (refs_path / filename).touch()

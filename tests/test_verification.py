@@ -34,6 +34,16 @@ def test_collect_local_files_lists_all(tmp_path: Path) -> None:
     assert mapping["c.bin"].read_bytes() == b"y"
 
 
+def test_collect_local_files_skips_appledouble_files(tmp_path: Path) -> None:
+    (tmp_path / "config.json").write_text("{}")
+    (tmp_path / "._config.json").write_text("sidecar")
+    (tmp_path / "tiktoken").mkdir()
+    (tmp_path / "tiktoken" / "tokenizer.model").write_text("model")
+    (tmp_path / "tiktoken" / "._tokenizer.model").write_text("sidecar")
+
+    assert sorted(collect_local_files(tmp_path)) == ["config.json", "tiktoken/tokenizer.model"]
+
+
 def test_collect_local_files_skips_local_dir_metadata(tmp_path: Path) -> None:
     # `hf download --local-dir` writes its metadata under `.cache/huggingface/`; it is never part of the repo
     (tmp_path / "config.json").write_text("{}")
